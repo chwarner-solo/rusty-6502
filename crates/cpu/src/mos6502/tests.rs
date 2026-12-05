@@ -78,3 +78,20 @@ fn reset_loads_pc_from_the_vector() {
     assert_eq!(s.registers.pc, 0xF234);
     assert_eq!(s.phase, Phase::FetchOpcode);
 }
+
+#[test]
+fn first_tick_after_reset_fetches_the_opcode() {
+    let mut bus = FakeBus::new()
+        .load(0xFFFC, &[0x34, 0xF2])
+        .load(0xF234, &[0xEA]);         // NOP
+    let mut cpu = Mos6502::new();
+    run(&mut cpu, &mut bus, 7);
+    assert_eq!(cpu.snapshot().cycle, 0);
+
+    run(&mut cpu, &mut bus, 1);
+
+    assert_eq!(bus.log.last(), Some(&Access::Read(0xF234)));
+    let s = cpu.snapshot();
+    assert_eq!(s.registers.pc, 0xF235);
+    assert_eq!((s.phase, s.cycle), (Phase::Execute, 1));
+}
