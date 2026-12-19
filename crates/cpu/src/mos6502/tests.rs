@@ -95,3 +95,20 @@ fn first_tick_after_reset_fetches_the_opcode() {
     assert_eq!(s.registers.pc, 0xF235);
     assert_eq!((s.phase, s.cycle), (Phase::Execute, 1));
 }
+
+#[test]
+fn nop_takes_two_cycles() {
+    let mut bus = FakeBus::new()
+        .load(0xFFFC, &[0x34, 0xF2])
+        .load(0xF234, &[0xEA]);
+    let mut cpu = Mos6502::new();
+    run(&mut cpu, &mut bus, 8);
+
+    run(&mut cpu, &mut bus, 1);
+
+    assert_eq!(bus.log.len(), 9);
+    assert_eq!(bus.log.last(), Some(&Access::Read(0xF235)));
+    let s = cpu.snapshot();
+    assert_eq!(s.registers.pc, 0xF235);
+    assert_eq!((s.phase, s.cycle), (Phase::FetchOpcode, 0));
+}

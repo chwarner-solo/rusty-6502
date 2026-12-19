@@ -1,4 +1,5 @@
 pub mod bus;
+pub mod decode;
 
 pub use bus::{Lines, Mos6502Bus};
 
